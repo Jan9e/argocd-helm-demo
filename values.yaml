@@ -1,0 +1,11 @@
+# my-full-app/values.yaml
+web:
+  replicaCount: 3
+  image: nginx:1.22
+  servicePort: 80
+
+mysql:
+  image: mysql:8.0
+  rootPassword: "root123"  # We will change this to a Secret later
+  storageSize: 1Gi
+  servicePort: 3306
