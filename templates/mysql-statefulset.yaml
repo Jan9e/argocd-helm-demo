@@ -1,11 +1,12 @@
 apiVersion: apps/v1
-kind: Deployment
+kind: StatefulSet
 metadata:
   name: {{ .Release.Name }}-mysql
 spec:
-  replicas: {{ .Values.mysql.replicaCount }}
+  serviceName: {{ .Release.Name }}-mysql-hl
+  replicas: 1
   selector:
-    matchLabels: 
+    matchLabels:
       app: {{ .Release.Name }}-mysql
   template:
     metadata:
@@ -13,7 +14,7 @@ spec:
         app: {{ .Release.Name }}-mysql
     spec:
       containers:
-      - name: {{ .Release.Name }}-mysql
+      - name: mysql
         image: {{ .Values.mysql.image }}
         env:
         - name: MYSQL_ROOT_PASSWORD
@@ -24,9 +25,13 @@ spec:
         ports:
         - containerPort: 3306
         volumeMounts:
-        - name: mysql-storage
+        - name: data
           mountPath: /var/lib/mysql
-      volumes:
-      - name: mysql-storage
-        persistentVolumeClaim:
-          claimName: {{ .Release.Name }}-mysql-pvc
+  volumeClaimTemplates:
+  - metadata:
+      name: data
+    spec:
+      accessModes: ["ReadWriteOnce"]
+      resources:
+        requests:
+          storage: {{ .Values.mysql.storageSize }}
